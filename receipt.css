@@ -1,0 +1,119 @@
+/* Simeon Staffelbach — Portfolio als Kassenbon */
+:root {
+  --wall: #e8e6e1;
+  --paper: #fbfaf6;
+  --ink: #161616;
+  --mute: #6d6a64;
+  --mono: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+  --pixel: 'Silkscreen', 'Courier New', monospace;
+  --m-150: 150ms;
+  --m-200: 200ms;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --w: min(560px, calc(100vw - 32px));
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink); font: 19px/1.45 var(--mono);
+  background:
+    radial-gradient(120% 80% at 50% 0%, #f2f1ed 0%, var(--wall) 60%, #dcd9d2 100%) fixed;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; width: 100%; }
+img, canvas { display: block; max-width: 100%; }
+:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.stage { display: flex; flex-direction: column; align-items: center; padding: clamp(24px, 6vh, 64px) 0 40vh; }
+
+/* ---------- Drucker ---------- */
+.printer {
+  position: relative; z-index: 2; width: calc(var(--w) + 76px); max-width: calc(100vw - 12px); height: 62px; border-radius: 10px;
+  background: linear-gradient(180deg, #fbfbfb 0%, #d4d4d4 22%, #f7f7f7 46%, #a9a9a9 64%, #e9e9e9 82%, #bdbdbd 100%);
+  box-shadow: 0 1px 0 #fff inset, 0 -2px 4px rgba(0, 0, 0, .12) inset, 0 12px 22px -10px rgba(0, 0, 0, .35), 0 2px 3px rgba(0, 0, 0, .2);
+}
+.printer::before { /* Schlitz */
+  content: ''; position: absolute; left: 30px; right: 30px; bottom: 12px; height: 9px; border-radius: 3px;
+  background: linear-gradient(180deg, #2b2b2b, #0c0c0c 60%, #3a3a3a);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .8);
+}
+.printer::after { /* Schrauben */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 14px 50%, #8e8e8e 0 3px, #f3f3f3 3.5px 5px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 14px) 50%, #8e8e8e 0 3px, #f3f3f3 3.5px 5px, transparent 5.5px);
+}
+.printer-led { position: absolute; right: 38px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #8b8b8b; transition: background var(--m-100, 100ms), box-shadow var(--m-100, 100ms); }
+.printer.is-printing .printer-led { background: #4cd964; box-shadow: 0 0 8px #4cd964; }
+.printer.is-printing { animation: feed 120ms steps(2) infinite; }
+@keyframes feed { 50% { transform: translateY(.5px); } }
+
+/* ---------- Papier ---------- */
+.paper-wrap { position: relative; z-index: 1; width: var(--w); margin-top: -22px; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .13)) drop-shadow(0 2px 2px rgba(0, 0, 0, .08)); }
+.paper {
+  --cut: 0px;
+  position: relative; container-type: inline-size; padding: 42px clamp(20px, 6vw, 46px) 0; background-color: var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(100deg, transparent 30%, rgba(0, 0, 0, .025) 48%, transparent 52%),
+    linear-gradient(180deg, rgba(0, 0, 0, .05), transparent 60px);
+  /* nur der bereits gedruckte Teil ist sichtbar; unten ein gezackter Abriss */
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% max(0px, calc(var(--cut) - 8px)) no-repeat,
+                conic-gradient(from 135deg at top, #000 90deg, #0000 0) 0 max(0px, calc(var(--cut) - 9px)) / 16px 8px repeat-x;
+          mask: linear-gradient(#000 0 0) top / 100% max(0px, calc(var(--cut) - 8px)) no-repeat,
+                conic-gradient(from 135deg at top, #000 90deg, #0000 0) 0 max(0px, calc(var(--cut) - 9px)) / 16px 8px repeat-x;
+}
+.tear { display: none; }
+
+/* ---------- Bon-Inhalt ---------- */
+.barcode { height: 26px; margin: 0 auto 28px; width: 92%; display: flex; gap: 0; opacity: .9; }
+.barcode span { background: var(--ink); height: 100%; }
+.barcode.bottom { height: 54px; width: 70%; margin: 22px auto 10px; }
+.title { margin: 0; font: 700 10.4cqi/1 var(--pixel); letter-spacing: .03em; text-transform: uppercase; text-align: center; white-space: nowrap; }
+.rule { height: 12px; margin: 14px 0 28px; border: 0; background: var(--ink); }
+.meta { margin: 0; text-align: center; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
+.meta.small { font-size: 13px; color: var(--mute); }
+.dash { height: 3px; margin: 20px 0; background: repeating-linear-gradient(90deg, var(--ink) 0 12px, transparent 12px 22px); }
+.note { margin: 0; text-align: center; font-size: 17px; line-height: 1.7; }
+
+.items { list-style: none; margin: 0; padding: 0; }
+.item-row {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 10px; padding: 3px 6px; margin: 0 -6px; width: calc(100% + 12px);
+  font-size: clamp(19px, 4.6vw, 27px); line-height: 1.5; transition: background-color var(--m-150) var(--ease-out), color var(--m-150) var(--ease-out);
+}
+.item-row .lead { height: 3px; align-self: center; margin-top: .35em; background: radial-gradient(circle, var(--ink) 1.3px, transparent 1.6px) 0 50% / 9px 3px repeat-x; }
+.item-row:hover, .item-row[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+.item-row:hover .lead, .item-row[aria-expanded="true"] .lead { background-image: radial-gradient(circle, var(--paper) 1.3px, transparent 1.6px); }
+.item-row[aria-expanded="true"] .no::after { content: ' ▾'; }
+
+.detail { padding: 14px 0 20px; border-bottom: 2px dotted var(--ink); margin-bottom: 8px; }
+.detail > * { margin: 0 0 8px; }
+.detail p { font-size: 17px; }
+.detail .small { font-size: 14px; color: var(--mute); }
+.detail .open { display: inline-block; margin-top: 6px; font-weight: 700; text-decoration: none; border-bottom: 2px solid currentColor; }
+.detail .open:hover { background: var(--ink); color: var(--paper); }
+.detail.is-printing > * { opacity: 0; transform: translateY(-4px); animation: print-in var(--m-200) var(--ease-out) forwards; animation-delay: calc(var(--k) * 120ms); }
+@keyframes print-in { to { opacity: 1; transform: none; } }
+.thermal { width: 100%; image-rendering: pixelated; filter: grayscale(1) contrast(1.4); mix-blend-mode: multiply; }
+canvas.thermal { filter: none; }
+.thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.thumbs.two { grid-template-columns: repeat(2, 1fr); }
+
+.sum, .total { display: flex; justify-content: space-between; margin: 0; }
+.sum { font-size: 18px; }
+.total { font-size: clamp(24px, 5.6vw, 34px); font-weight: 700; }
+.tear-space { height: 34px; }
+
+/* ---------- Druck-Hinweis ---------- */
+.hint {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 4px;
+  font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); background: rgba(232, 230, 225, .85);
+  transition: opacity var(--m-200) var(--ease-out);
+}
+.hint.is-done { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .printer.is-printing { animation: none; }
+  .detail.is-printing > * { animation: none; opacity: 1; transform: none; }
+}

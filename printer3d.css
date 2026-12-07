@@ -1,0 +1,89 @@
+/* Simeon Staffelbach — 3D-Bondrucker */
+:root {
+  --bg: #e4e0d8;
+  --paper: #fbfaf5;
+  --ink: #1a1917;
+  --mute: #6f6b63;
+  --mono: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+  --pixel: 'Silkscreen', 'Courier New', monospace;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; color: var(--ink); font: 17px/1.5 var(--mono); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+
+.stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+.scroll-space { position: relative; height: 1100vh; pointer-events: none; }
+
+/* Kopfzeile */
+.hud {
+  position: fixed; inset: 0 0 auto; z-index: 3; display: flex; justify-content: space-between; align-items: center;
+  padding: 18px clamp(16px, 3vw, 32px); pointer-events: none;
+}
+.hud > * { pointer-events: auto; }
+.mark { font: 700 15px/1 var(--pixel); letter-spacing: .08em; text-decoration: none; }
+.sound {
+  font: 700 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); cursor: pointer;
+  padding: 9px 12px; border: 2px solid var(--ink); border-radius: 3px; background: rgba(251, 250, 245, .7);
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+.sound:hover, .sound[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* Laden */
+.loader {
+  position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; background: var(--bg);
+  font: 700 14px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute);
+  transition: opacity 300ms var(--ease-out), visibility 0s 300ms;
+}
+.loader.is-done { opacity: 0; visibility: hidden; }
+
+/* Hinweise */
+.hint {
+  position: fixed; left: 50%; bottom: 20px; z-index: 3; transform: translateX(-50%); margin: 0; padding: 7px 12px; border-radius: 3px;
+  font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); background: rgba(228, 224, 216, .88);
+  pointer-events: none; transition: opacity 200ms var(--ease-out);
+}
+.hint.is-done { opacity: 0; }
+.hint-click { opacity: 0; }
+.hint-click.is-on { opacity: 1; }
+
+/* Tastatur-Liste: unsichtbar, erscheint beim Tabben */
+.sr-only { position: fixed; left: 16px; bottom: 16px; z-index: 5; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; pointer-events: auto; }
+.sr-only:focus-within { width: auto; height: auto; clip: auto; padding: 12px 14px; background: var(--paper); border: 2px solid var(--ink); }
+.sr-only h1 { font-size: 13px; margin: 0 0 6px; text-transform: uppercase; letter-spacing: .08em; }
+.sr-only ul { list-style: none; margin: 0; padding: 0; }
+.sr-only button { font: inherit; background: none; border: 0; padding: 2px 0; cursor: pointer; }
+
+/* Detail */
+.detail {
+  width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 40px); padding: 34px clamp(20px, 5vw, 40px) 28px; border: 0; border-radius: 2px;
+  background: var(--paper); color: var(--ink); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .45);
+}
+.detail::backdrop { background: rgba(30, 28, 24, .45); }
+.detail[open] { animation: slip 200ms var(--ease-out); }
+@keyframes slip { from { opacity: 0; transform: translateY(12px); } }
+.close { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; font: 700 26px/1 var(--mono); background: none; border: 0; cursor: pointer; color: var(--ink); }
+.detail-no { margin: 0; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.detail h2 { margin: 4px 0 18px; font: 700 clamp(26px, 6vw, 36px)/1.05 var(--pixel); text-transform: uppercase; letter-spacing: .02em; }
+.detail p { margin: 0 0 12px; }
+.pics { display: grid; gap: 8px; margin-bottom: 18px; }
+.pics.n2 { grid-template-columns: repeat(2, 1fr); }
+.pics.n3 { grid-template-columns: repeat(3, 1fr); }
+.pics img { width: 100%; height: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; background: #e9e6df; }
+.pics.n1 img { aspect-ratio: auto; max-height: 56vh; object-fit: contain; }
+.open { display: inline-block; margin-top: 6px; font-weight: 700; text-decoration: none; border-bottom: 2px solid currentColor; }
+.open:hover { background: var(--ink); color: var(--paper); }
+
+/* Ohne WebGL */
+.no-webgl .stage, .no-webgl .scroll-space, .no-webgl .hint { display: none; }
+.fallback { max-width: 560px; margin: 80px auto; padding: 40px 32px; background: var(--paper); }
+.fallback h1 { font: 700 28px/1.1 var(--pixel); text-transform: uppercase; }
+.fallback ul { list-style: none; padding: 0; }
+.fallback li { display: grid; gap: 2px; padding: 12px 0; border-bottom: 2px dotted var(--ink); }
+.fallback span { color: var(--mute); }
+
+@media (prefers-reduced-motion: reduce) {
+  .detail[open] { animation: none; }
+}
