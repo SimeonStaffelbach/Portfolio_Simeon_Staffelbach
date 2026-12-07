@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="printer3d.css?v=1">
+  <link rel="stylesheet" href="printer3d.css?v=9">
 </head>
 <body>
   <canvas class="stage" aria-hidden="true"></canvas>
@@ -19,12 +19,11 @@
   </header>
 
   <div class="loader" data-loader><span>Drucker startet …</span></div>
-  <p class="hint" data-hint>Scrollen, um zu drucken ↓</p>
-  <p class="hint hint-click" data-hint-click>Klick auf eine Zeile</p>
+  <p class="hint hint-click" data-hint-click>Lupe drüberfahren · Klick macht Bilder farbig</p>
 
   <!-- Inhalt für Tastatur, Screenreader und Suchmaschinen (der Bon selbst ist 3D) -->
   <main id="top" class="scroll-space">
-    <nav class="sr-only" aria-label="Arbeiten auf dem Bon">
+    <nav class="sr-only" aria-label="Inhaltsverzeichnis">
       <h1>Simeon Staffelbach – Portfolio</h1>
       <ul data-sr-list></ul>
     </nav>
@@ -36,15 +35,7 @@
     <ul data-fallback-list></ul>
   </section>
 
-  <!-- Detailansicht einer Bon-Zeile -->
-  <dialog class="detail" data-detail aria-labelledby="detail-title">
-    <form method="dialog"><button class="close" aria-label="Schliessen">×</button></form>
-    <p class="detail-no" data-detail-no></p>
-    <h2 id="detail-title" data-detail-title></h2>
-    <div class="detail-body" data-detail-body></div>
-  </dialog>
-
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
-  <script type="module" src="printer3d.js?v=2"></script>
+  <script type="module" src="printer3d.js?v=13"></script>
 </body>
 </html>

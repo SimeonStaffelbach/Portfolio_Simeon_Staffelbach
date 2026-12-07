@@ -87,3 +87,4 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .detail[open] { animation: none; }
 }
+
