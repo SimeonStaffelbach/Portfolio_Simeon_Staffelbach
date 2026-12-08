@@ -485,12 +485,25 @@ function buildPath(L) {
     if (sd > BEND_A && sd < BEND_A + BEND_L) k += turn * (2 / BEND_L) * Math.sin(Math.PI * (sd - BEND_A) / BEND_L) ** 2;
     const u = L - sd; // Abstand zum Bonanfang
     if (u < TIP_L) k += (fs >= 0 ? -1 : 1) * dyn.tip * (1 - u / TIP_L) ** 2 / 0.018;
-    if (fs < 0 && th > 2.6 && y < FLOOR + 0.022) fs = sd;
+    if (fs < 0 && th > 2.6 && y < FLOOR + 0.028) fs = sd;
     if (fs >= 0) { const f = sd - fs; if (f < 0.034) k -= (Math.PI / 2) * (2 / 0.034) * Math.sin(Math.PI * f / 0.034) ** 2; }
     th += k * PS;
     y += Math.cos(th) * PS; z -= Math.sin(th) * PS;
     if (y < FLOOR) y = FLOOR;
-    if (COLL && fs < 0 && th > 1.6 && z > COLL.zb - 0.004 && y < COLL.lidTop + 0.03) z = COLL.zb - 0.004; // hängt hinten am Gehäuse
+  }
+  // Hängt der Bon zu nah am Gehäuse, wird der ganze Bogen über dem Deckel weich nach hinten geschoben
+  // (statt die Stelle hart zu versetzen, was einen Knick gab)
+  if (COLL) {
+    let dz = 0;
+    for (let i = 0; i <= bN; i++) if (bF[i] === 0 && bTh[i] > 1.6 && bY[i] < COLL.lidTop + 0.03) dz = Math.max(dz, bZ[i] - (COLL.zb - 0.005));
+    if (dz > 0) for (let i = 0; i <= bN; i++) bZ[i] -= dz * smooth(BEND_A, BEND_A + BEND_L * 0.8, i * PS);
+  }
+  // Richtung aus den fertigen Punkten, damit Lage und Krümmung zusammenpassen
+  for (let i = 0; i <= bN; i++) {
+    const a = Math.max(0, i - 1), b = Math.min(bN, i + 1);
+    let t = Math.atan2(-(bZ[b] - bZ[a]), bY[b] - bY[a]);
+    if (i > 0) t += Math.round((bTh[i - 1] - t) / (2 * Math.PI)) * 2 * Math.PI; // ohne Sprung bei ±180°
+    bTh[i] = t;
   }
 }
 // Punkt, Richtung (vom Schlitz weg) und Verdrehung an der Material-Stelle sm (ab Bonanfang)
