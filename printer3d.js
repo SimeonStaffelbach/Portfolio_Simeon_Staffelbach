@@ -638,43 +638,51 @@ const loadTex = (src, srgb) => texLoader.loadAsync(src).then((t) => {
   return t;
 });
 function buildPrinter(grime, worn) {
-  const W = 0.15, H = 0.125, D = 0.155;
+  // Form wie ein kompakter Bondrucker: kantiger, matt-schwarzer Kasten, blauer Deckel bündig hinten oben,
+  // vorne ein schmaler schwarzer Steg, dazwischen der Papierausgang
+  const W = 0.152, H = 0.122, D = 0.15, R = 0.006;
+  const front = 0.03;                  // Tiefe des schwarzen Stegs vor dem Schlitz
+  const lidD = D - front - 0.004;      // Deckel reicht von hinten bis zum Schlitz
+  const lidH = 0.034;                  // Deckel zieht sich oben um die Seiten
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; printer.add(m); return m; };
-  // Gehäuse: dunkles, zerkratztes Metall
-  const bodyMat = new THREE.MeshStandardMaterial({ map: grime, color: '#d8d8d8', roughness: 0.55, roughnessMap: grime, bumpMap: grime, bumpScale: 0.6, metalness: 0.35 });
-  add(new RoundedBoxGeometry(W, H, D, 5, 0.014), bodyMat, 0, H / 2, 0);
-  // Sockel / Füsse
+  grime.repeat.set(0.8, 0.8);
+  const bodyMat = new THREE.MeshStandardMaterial({ map: grime, color: '#6a625c', roughness: 0.82, roughnessMap: grime, bumpMap: grime, bumpScale: 0.25, metalness: 0.08 });
+  // ein durchgehender Kasten; der Deckel sitzt hinten oben darüber
+  add(new RoundedBoxGeometry(W, H, D, 4, R), bodyMat, 0, H / 2, 0);
+  // Füsse
   const footMat = new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.9 });
-  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => add(new THREE.CylinderGeometry(0.008, 0.009, 0.004, 16), footMat, sx * (W / 2 - 0.016), 0.002, sz * (D / 2 - 0.016)));
-  // Blauer Deckel (hinten oben), leicht durchscheinend und verkratzt
-  const lidTex = worn.clone(); lidTex.needsUpdate = true; lidTex.repeat.set(0.6, 0.35);
-  const lidMat = new THREE.MeshPhysicalMaterial({ color: '#3f7fb8', map: lidTex, roughness: 0.35, roughnessMap: lidTex, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.4, transparent: true, opacity: 0.88 });
-  const lidD = 0.1;
-  add(new RoundedBoxGeometry(W - 0.004, 0.03, lidD, 4, 0.01), lidMat, 0, H + 0.004, -D / 2 + lidD / 2 + 0.001);
-  // Papierschlitz und gezahnte Abreisskante
-  const slotZ = -D / 2 + lidD + 0.007;
-  add(new THREE.BoxGeometry(0.096, 0.003, 0.009), new THREE.MeshStandardMaterial({ color: '#050505', roughness: 1 }), 0, H + 0.0005, slotZ);
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => add(new THREE.CylinderGeometry(0.007, 0.008, 0.003, 16), footMat, sx * (W / 2 - 0.014), 0.0015, sz * (D / 2 - 0.014)));
+  // Blauer, leicht durchscheinender Deckel: Oberseite, Seiten und Rückseite oben
+  const lidTex = worn.clone(); lidTex.needsUpdate = true; lidTex.repeat.set(0.5, 0.3);
+  const lidMat = new THREE.MeshPhysicalMaterial({ color: '#4d86b5', map: lidTex, roughness: 0.3, roughnessMap: lidTex, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.35, transparent: true, opacity: 0.93 });
+  const lidZ = -D / 2 + lidD / 2;
+  add(new RoundedBoxGeometry(W + 0.0025, lidH, lidD + 0.0015, 4, R), lidMat, 0, H - lidH / 2 + 0.0012, lidZ - 0.0005);
+  // dunkles Innenleben, damit der Deckel nicht hohl wirkt
+  add(new THREE.BoxGeometry(W - 0.01, lidH - 0.006, lidD - 0.01), new THREE.MeshStandardMaterial({ color: '#0d1116', roughness: 0.9 }), 0, H - lidH / 2, lidZ);
+  // Papierausgang zwischen Deckel und Steg, mit gezahnter Abreisskante am Steg
+  const slotZ = D / 2 - front - 0.002;
+  add(new THREE.BoxGeometry(W - 0.03, 0.002, 0.004), new THREE.MeshStandardMaterial({ color: '#030303', roughness: 1 }), 0, H + 0.0002, slotZ);
   const edgeTex = worn.clone(); edgeTex.needsUpdate = true; edgeTex.repeat.set(0.3, 0.05);
-  add(new THREE.BoxGeometry(0.1, 0.004, 0.006), new THREE.MeshStandardMaterial({ map: edgeTex, color: '#9a9a9a', metalness: 0.8, roughness: 0.45 }), 0, H + 0.002, slotZ + 0.008);
-  // Runder Einschaltknopf vorne unten links, mit Ring
-  const ring = add(new THREE.TorusGeometry(0.0085, 0.0016, 12, 40), new THREE.MeshStandardMaterial({ color: '#cfd3d6', metalness: 0.9, roughness: 0.35 }), -0.05, 0.03, D / 2 + 0.0005);
+  add(new THREE.BoxGeometry(0.096, 0.0015, 0.003), new THREE.MeshStandardMaterial({ map: edgeTex, color: '#8a8a8a', metalness: 0.8, roughness: 0.45 }), 0, H + 0.0008, slotZ + 0.004);
+  // Runder Knopf vorne unten links, mit hellem Ring
+  const bx = -W / 2 + 0.03, by = 0.024;
+  const ring = add(new THREE.TorusGeometry(0.0075, 0.0013, 12, 40), new THREE.MeshStandardMaterial({ color: '#d9dcdf', metalness: 0.6, roughness: 0.35 }), bx, by, D / 2 + 0.0004);
   ring.castShadow = false;
-  add(new THREE.CylinderGeometry(0.007, 0.007, 0.003, 32), new THREE.MeshStandardMaterial({ color: '#1b1b1b', roughness: 0.5 }), -0.05, 0.03, D / 2).rotation.x = Math.PI / 2;
-  // Status-LED
-  add(new THREE.SphereGeometry(0.0018, 12, 8), new THREE.MeshStandardMaterial({ color: '#7dff9a', emissive: '#3dff6a', emissiveIntensity: 1.4 }), -0.034, 0.03, D / 2 + 0.0008);
-  // Schriftzug (leicht abgewetzt)
+  add(new THREE.CylinderGeometry(0.0062, 0.0062, 0.002, 32), new THREE.MeshStandardMaterial({ color: '#1e1c1b', roughness: 0.55 }), bx, by, D / 2).rotation.x = Math.PI / 2;
+  add(new THREE.CircleGeometry(0.0022, 24), new THREE.MeshStandardMaterial({ color: '#cfd2d4', roughness: 0.5 }), bx, by, D / 2 + 0.0012);
+  // Schriftzug oben links, weiss
   const c = document.createElement('canvas'); c.width = 640; c.height = 128;
   const g = c.getContext('2d');
-  g.fillStyle = '#f2f0ea'; g.font = '700 64px "Silkscreen", "Courier New", monospace'; g.textBaseline = 'middle';
+  g.fillStyle = '#f4f2ee'; g.font = '700 64px "Silkscreen", "Courier New", monospace'; g.textBaseline = 'middle';
   g.fillText('S/MEON 80', 6, 66);
   g.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 900; i++) { g.globalAlpha = Math.random() * 0.8; g.fillRect(Math.random() * 640, Math.random() * 128, 1 + Math.random() * 3, 1 + Math.random() * 2); }
+  for (let i = 0; i < 500; i++) { g.globalAlpha = Math.random() * 0.6; g.fillRect(Math.random() * 640, Math.random() * 128, 1 + Math.random() * 3, 1 + Math.random() * 2); }
   const label = new THREE.CanvasTexture(c); label.colorSpace = THREE.SRGBColorSpace;
-  const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.015), new THREE.MeshStandardMaterial({ map: label, transparent: true, roughness: 0.6 }));
-  lab.position.set(-W / 2 + 0.014 + 0.0375, H - 0.038, D / 2 + 0.0006);
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.012), new THREE.MeshStandardMaterial({ map: label, transparent: true, roughness: 0.6 }));
+  lab.position.set(-W / 2 + 0.012 + 0.03, H - lidH - 0.014, D / 2 + 0.0005);
   printer.add(lab);
   PATH.y0 = H - 0.001; PATH.z0 = slotZ;
-  COLL = { zb: -D / 2, zf: D / 2, top: H, lidZ: -D / 2 + lidD, lidTop: H + 0.019 };
+  COLL = { zb: -D / 2, zf: D / 2, top: H, lidZ: slotZ, lidTop: H + 0.002 };
 }
 
 Promise.all([
