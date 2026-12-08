@@ -5,7 +5,10 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches && !location.search.includes('motion');
+// Das Drucken folgt dem Scrollen (vom Besucher gesteuert) und läuft deshalb immer.
+// Bei «weniger Bewegung» fallen nur die zusätzlichen Wackler weg; ?still zeigt den fertigen Bon ohne Animation.
+const reduced = location.search.includes('still');
+const calm = reduced || (matchMedia('(prefers-reduced-motion: reduce)').matches && !location.search.includes('motion'));
 const $ = (s) => document.querySelector(s);
 
 /* ---------------------------------------------------------------- Inhalt */
@@ -498,7 +501,7 @@ function ropeAt(sm, out, tan) {
   const th = bTh[i] + (bTh[i + 1] - bTh[i]) * t;
   tan.set(0, Math.cos(th), -Math.sin(th));
   // leichte Verdrehung in der Luft, flach auf dem Tisch und am Gehäuse
-  const amp = reduced ? 0.06 : 0.06 + 0.035 * Math.sin(dyn.t * 0.6 + f * 0.01);
+  const amp = calm ? 0.06 : 0.06 + 0.035 * Math.sin(dyn.t * 0.6 + f * 0.01);
   twOut = amp * smooth(0, 40, f) * (1 - bF[i]) * (1 - smooth(1.7, 2.6, th));
 }
 const normalOf = (t, out) => out.set(0, -t.z, t.y); // = X × T, zeigt auf die bedruckte Seite
@@ -765,13 +768,13 @@ function frame(now) {
     if (reduced) { dyn.fall = fallGoal; dyn.sway = 0; dyn.tip = smooth(0.05, 0.35, fed); }
     else {
       dyn.fallV += ((fallGoal - dyn.fall) * 38 - dyn.fallV * 7.5) * dt; dyn.fall = clamp(dyn.fall + dyn.fallV * dt, 0, 1.06);
-      dyn.swayV += (-dyn.sway * 55 - dyn.swayV * 4 - clamp(acc, -3, 3) * 0.12) * dt; dyn.sway = clamp(dyn.sway + dyn.swayV * dt, -0.08, 0.08);
+      dyn.swayV += (-dyn.sway * 55 - dyn.swayV * 4 - clamp(acc, -3, 3) * 0.12) * dt; dyn.sway = calm ? 0 : clamp(dyn.sway + dyn.swayV * dt, -0.08, 0.08);
       dyn.tip += (smooth(0.05, 0.35, fed) - dyn.tip) * (1 - Math.exp(-dt * 0.7));
     }
     buildPath(fed);
     updatePaper(fed);
     // Drucker vibriert beim Drucken ganz leicht
-    printer.position.x = feeding && !reduced ? Math.sin(now * 0.09) * 0.00025 : 0;
+    printer.position.x = feeding && !calm ? Math.sin(now * 0.09) * 0.00025 : 0;
 
     const vRead = vh + (LC - 2 * vh) * p;
     const dR = clamp(fed - vRead, 0.032, fed);
@@ -781,7 +784,7 @@ function frame(now) {
     const e = reduced ? 0 : smooth(0.95, 1, p);
     if (a < 1) { wide(poseA, false); want.p.lerpVectors(poseA.p, want.p, a); want.t.lerpVectors(poseA.t, want.t, a); want.up.lerpVectors(poseA.up, want.up, a).normalize(); }
     if (e > 0) { wide(poseA, true); want.p.lerp(poseA.p, e); want.t.lerp(poseA.t, e); want.up.lerp(poseA.up, e).normalize(); }
-    if (torn && !reduced) want.t.y += Math.sin(now * 0.05) * 0.0006 * Math.max(0, 1 - (now % 600) / 600);
+    if (torn && !calm) want.t.y += Math.sin(now * 0.05) * 0.0006 * Math.max(0, 1 - (now % 600) / 600);
 
     const k = reduced ? 1 : 1 - Math.exp(-dt * 7);
     const ku = reduced ? 1 : 1 - Math.exp(-dt * 3);
